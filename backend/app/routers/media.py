@@ -1,6 +1,6 @@
 from __future__ import annotations
 from pydantic import BaseModel, Field
-from fastapi import APIRouter
+from fastapi import APIRouter, Query
 from app.db import db
 from app.services.remap import face, list_media, media_one, retire_media, set_active, set_frozen
 from app.services.common import row_dict
@@ -47,6 +47,6 @@ def freeze_media(body: FreezeIn):
 
 
 @router.get("/盘面")
-def get_face():
+def get_face(media_id: int | None = Query(default=None)):
     with db() as conn:
-        return face(conn)
+        return face(conn, media_id)

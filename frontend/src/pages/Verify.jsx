@@ -19,17 +19,19 @@ export default function Verify() {
   };
 
   return (
-    <section className="sheet">
+    <section className="sheet" data-testid="verify-page">
       <h2>核读</h2>
       <div className="form-line">
-        <button onClick={refresh}>刷新投影</button>
+        <button data-testid="verify-refresh" onClick={refresh}>刷新投影</button>
       </div>
-      {err && <p className="err">{err}</p>}
-      <table>
+      {err && <p className="err" data-testid="verify-error">{err}</p>}
+      <table data-testid="verify-table">
         <thead><tr><th>种类</th><th>引用</th><th>投影</th><th>时间</th></tr></thead>
         <tbody>
           {rows.map((r) => (
-            <tr key={r.id}><td>{r.kind}</td><td>{r.ref_id}</td><td>{r.projection}</td><td>{r.at}</td></tr>
+            <tr key={r.id} data-testid={`verify-row-${r.id}`}>
+              <td>{r.kind}</td><td>{r.ref_id}</td><td>{r.projection}</td><td>{r.at}</td>
+            </tr>
           ))}
         </tbody>
       </table>

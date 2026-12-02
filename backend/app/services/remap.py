@@ -1,6 +1,29 @@
 from __future__ import annotations
+
+import os
+
 from fastapi import HTTPException
 from app.services.common import now_iso, row_dict
+
+# 标坏听法（系统固定只听一种）：听「标坏这一下」。
+# 标坏事务内映射必须立刻离开已坏物理块，改指空闲备块并携走旧字节；
+# 标完不写，映射页 / 盘面 / 坏块列表就必须同屏一致。
+LISTEN_AT_MARK = "标坏当下"
+# 半截标坏水位：演练/断言用故障点，掐在「坏块已标、备块已占、映射改到一半」。
+WATERMARK_MARK_HALF_1 = "标坏半1"
+_WATERMARK_ALIASES = {
+    "mark_bad_half_1": WATERMARK_MARK_HALF_1,
+    "mark-bad-half-1": WATERMARK_MARK_HALF_1,
+    "half1": WATERMARK_MARK_HALF_1,
+}
+
+
+def watermark_of(fault: str | None) -> str | None:
+    """请求体 fault 或环境 SPAREMAP_FAULT 给定的水位名；支持英文别名。"""
+    raw = (fault or os.environ.get("SPAREMAP_FAULT") or "").strip()
+    if not raw:
+        return None
+    return _WATERMARK_ALIASES.get(raw, raw)
 
 
 def rules_one(conn):
@@ -16,6 +39,16 @@ def media_one(conn):
         row = conn.execute("SELECT * FROM media ORDER BY id LIMIT 1").fetchone()
     if row is None:
         raise HTTPException(404, "还没有介质")
+    return row
+
+
+def media_of(conn, media_id: int | None):
+    """默认取当前主卡；显式 media_id 用于副卡同号块旁读。"""
+    if media_id is None:
+        return media_one(conn)
+    row = conn.execute("SELECT * FROM media WHERE id=?", (media_id,)).fetchone()
+    if row is None:
+        raise HTTPException(404, "介质不在")
     return row
 
 
@@ -158,11 +191,24 @@ def read_lba(conn, lba: int, soft: bool = False) -> dict:
         limit = rules_one(conn)["soft_limit"]
         if soft_hits >= limit:
             conn.execute("UPDATE blocks SET kind='已坏' WHERE id=?", (block["id"],))
-            _trail(conn, media["id"], "软错转硬", lba, block["phys_no"], None, f"累计{soft_hits}")
-            _log(conn, media["id"], "读", lba, block["phys_no"], block["payload"], "软错转硬")
+            # 软错转硬与坏块页标坏同一听法：这一拍映射立刻迁离，不把坏块留成对齐落点
+            moves = _eager_move_map_off_bad(
+                conn, media, block,
+                trail_kind="软错转硬",
+                detail=f"累计软错{soft_hits}转硬·听标坏当下即迁",
+            )
+            landing = moves[0]["to_phys"] if moves else block["phys_no"]
+            _log(conn, media["id"], "读", lba, landing, block["payload"], "软错转硬即迁")
             return read_view(conn, lba)
         _log(conn, media["id"], "读", lba, block["phys_no"], block["payload"], f"软错{soft_hits}")
         return {**read_view(conn, lba), "soft_hits": soft_hits, "result": "软错"}
+    if block is not None and block["kind"] == "已坏":
+        # 听标坏当下：正常账里映射不可能仍对齐挂在已坏块上。
+        # 若真出现撕裂，拒绝把已坏块上的旧字节当有效读出糊弄过去。
+        raise HTTPException(
+            409,
+            f"逻{lba}仍挂在已坏物{mapped['phys_no']}上，违背「标坏当下即迁」，拒绝把坏块旧字节当读出",
+        )
     _log(conn, media["id"], "读", lba, mapped["phys_no"], block["payload"] if block else "", "读出")
     return read_view(conn, lba)
 
@@ -259,16 +305,138 @@ def verify_readback(conn, lba: int) -> dict:
     return {**view, "verify": "通过" if ok else "失败"}
 
 
-def mark_bad(conn, phys_no: int) -> dict:
+def _eager_move_map_off_bad(
+    conn,
+    media,
+    bad_block,
+    *,
+    trail_kind: str,
+    detail: str,
+    fault: str | None = None,
+) -> list[dict]:
+    """在当前事务内，把所有指向 bad_block 物理号的映射立刻改指空闲备块。
+
+    固定听「标坏当下」：坏块状态与映射迁移同事务完成；备块携走坏块旧字节，
+    映射改回「对齐」、代次 +1。水位 WATERMARK_MARK_HALF_1 在映射 UPDATE 前
+    抛出，外层 db() 上下文回滚整拍（坏块列表与映射同回标前）。
+    """
+    media_id = media["id"]
+    phys = bad_block["phys_no"]
+    hung = conn.execute(
+        "SELECT * FROM map_rows WHERE media_id=? AND phys_no=? ORDER BY lba",
+        (media_id, phys),
+    ).fetchall()
+    moves: list[dict] = []
+    for mapped in hung:
+        spare = pick_spare(conn, media_id)
+        if spare is None:
+            raise HTTPException(
+                409,
+                f"物{phys}已坏且挂着逻{mapped['lba']}，但没有空闲备块可迁；标坏整拍回滚，映射仍指物{phys}",
+            )
+        # 占备块并把旧字节携走（标坏这一拍不写新字节，数据靠这一步保全）
+        conn.execute(
+            "UPDATE blocks SET kind='在用', payload=?, soft_hits=0 WHERE id=?",
+            (bad_block["payload"], spare["id"]),
+        )
+        # 水位标坏半1：掐在映射改到一半（坏块已标、备块已占，映射尚未改）
+        if watermark_of(fault) == WATERMARK_MARK_HALF_1:
+            raise HTTPException(
+                500,
+                f"水位{WATERMARK_MARK_HALF_1}：映射改到一半，主动失败；事务回滚标前",
+            )
+        conn.execute(
+            "UPDATE map_rows SET phys_no=?, generation=generation+1, align='对齐' WHERE id=?",
+            (spare["phys_no"], mapped["id"]),
+        )
+        note = f"{detail}·逻{mapped['lba']} 物{phys}→物{spare['phys_no']}·携字节{bad_block['payload'] or '空'}"
+        _trail(conn, media_id, trail_kind, mapped["lba"], phys, spare["phys_no"], note)
+        _proj(conn, media_id, "映射", mapped["lba"], f"逻{mapped['lba']}→物{spare['phys_no']}（{detail}）")
+        moves.append({
+            "lba": mapped["lba"],
+            "from_phys": phys,
+            "to_phys": spare["phys_no"],
+            "generation": mapped["generation"] + 1,
+            "align": "对齐",
+            "carried_payload": bad_block["payload"],
+        })
+    return moves
+
+
+def mark_bad(conn, phys_no: int, fault: str | None = None) -> dict:
+    """坏块页标坏：同一事务内 ① blocks 置已坏 ② 挂在该物理号上的映射立刻迁离。
+
+    听标坏当下：标完不写，映射页 / 盘面 / 坏块列表就必须一致——
+    物N=已坏且无映射挂接，逻辑号改指一块空闲备块（对齐、代次+1、携走字节）。
+    只操作当前主卡；副卡同号块不受影响。
+    """
     media = media_one(conn)
     block = block_at(conn, media["id"], phys_no)
     if block is None:
         raise HTTPException(404, "物理块不在")
     if block["kind"] == "已坏":
         raise HTTPException(409, "这块已经是坏块")
+    hung = conn.execute(
+        "SELECT * FROM map_rows WHERE media_id=? AND phys_no=?",
+        (media["id"], phys_no),
+    ).fetchall()
+    if hung and pick_spare(conn, media["id"]) is None:
+        # 没有落点就不允许把块标坏：直接报错，事务不产生改动
+        raise HTTPException(409, f"物{phys_no}挂着逻辑号且无空闲备块，标坏被拒，映射仍指物{phys_no}")
+
     conn.execute("UPDATE blocks SET kind='已坏' WHERE id=?", (block["id"],))
-    _trail(conn, media["id"], "标坏", None, phys_no, None, f"软错{block['soft_hits']}")
-    return row_dict(block_at(conn, media["id"], phys_no))
+    moves = _eager_move_map_off_bad(
+        conn, media, block,
+        trail_kind="标坏",
+        detail=f"标成已坏(软错{block['soft_hits']})·听标坏当下即迁",
+        fault=fault,
+    )
+    if not moves:
+        # 该物理块本来就没有映射挂接（如备用块被直接标坏），只留标坏迹
+        _trail(conn, media["id"], "标坏", None, phys_no, None, f"标成已坏·软错{block['soft_hits']}")
+    result = row_dict(block_at(conn, media["id"], phys_no))
+    result["听法"] = LISTEN_AT_MARK
+    result["迁移"] = moves
+    return result
+
+
+def reconcile_bad_maps(conn) -> list[dict]:
+    """启动对账：旧库中若仍有映射挂在 kind='已坏' 的块上，按同一听法立刻补迁，
+    保证进程拉起后第一次刷新映射/盘面/坏块列表一致。幂等。"""
+    repaired: list[dict] = []
+    for media in list_media(conn):
+        hung = conn.execute(
+            "SELECT m.* FROM map_rows m "
+            "JOIN blocks b ON b.media_id=m.media_id AND b.phys_no=m.phys_no "
+            "WHERE m.media_id=? AND b.kind='已坏' ORDER BY m.lba",
+            (media["id"],),
+        ).fetchall()
+        for mapped in hung:
+            bad = block_at(conn, media["id"], mapped["phys_no"])
+            spare = pick_spare(conn, media["id"])
+            if spare is None:
+                # 无备可迁：至少摘掉「对齐」，交在途/核读暴露，绝不继续假装对齐落点
+                conn.execute("UPDATE map_rows SET align='错位' WHERE id=?", (mapped["id"],))
+                _trail(conn, media["id"], "启动对账", mapped["lba"], mapped["phys_no"], None,
+                       "旧库已坏仍挂但无空闲备块，摘对齐暴露")
+                repaired.append({"media_id": media["id"], "lba": mapped["lba"],
+                                 "from_phys": mapped["phys_no"], "to_phys": None, "action": "摘对齐"})
+                continue
+            conn.execute(
+                "UPDATE blocks SET kind='在用', payload=?, soft_hits=0 WHERE id=?",
+                (bad["payload"], spare["id"]),
+            )
+            conn.execute(
+                "UPDATE map_rows SET phys_no=?, generation=generation+1, align='对齐' WHERE id=?",
+                (spare["phys_no"], mapped["id"]),
+            )
+            _trail(conn, media["id"], "启动补迁", mapped["lba"], mapped["phys_no"], spare["phys_no"],
+                   f"旧库对齐挂坏·启动第一次刷新前即迁·携字节{bad['payload'] or '空'}")
+            _proj(conn, media["id"], "映射", mapped["lba"],
+                  f"逻{mapped['lba']}→物{spare['phys_no']}（启动补迁）")
+            repaired.append({"media_id": media["id"], "lba": mapped["lba"],
+                             "from_phys": mapped["phys_no"], "to_phys": spare["phys_no"], "action": "即迁"})
+    return repaired
 
 
 def clear_soft(conn, phys_no: int) -> dict:
@@ -290,8 +458,8 @@ def set_frozen(conn, frozen: bool) -> dict:
     return row_dict(conn.execute("SELECT * FROM media WHERE id=?", (media["id"],)).fetchone())
 
 
-def face(conn) -> list[dict]:
-    media = media_one(conn)
+def face(conn, media_id: int | None = None) -> list[dict]:
+    media = media_of(conn, media_id)
     blocks = conn.execute(
         "SELECT * FROM blocks WHERE media_id=? ORDER BY phys_no",
         (media["id"],),
@@ -317,8 +485,8 @@ def face(conn) -> list[dict]:
     return out
 
 
-def list_bad(conn) -> list[dict]:
-    media = media_one(conn)
+def list_bad(conn, media_id: int | None = None) -> list[dict]:
+    media = media_of(conn, media_id)
     rows = conn.execute(
         "SELECT * FROM blocks WHERE media_id=? AND kind='已坏' ORDER BY phys_no",
         (media["id"],),
@@ -335,8 +503,8 @@ def list_spare(conn) -> list[dict]:
     return [row_dict(r) for r in rows]
 
 
-def list_map(conn) -> list[dict]:
-    media = media_one(conn)
+def list_map(conn, media_id: int | None = None) -> list[dict]:
+    media = media_of(conn, media_id)
     rows = conn.execute(
         "SELECT * FROM map_rows WHERE media_id=? ORDER BY lba",
         (media["id"],),

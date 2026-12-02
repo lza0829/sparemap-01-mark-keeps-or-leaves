@@ -1,0 +1,35 @@
+{
+  "status": 200,
+  "error": {
+    "detail": "水位标坏半1：映射改到一半，主动失败；事务回滚标前"
+  },
+  "bad_post": [
+    {
+      "id": 3,
+      "media_id": 1,
+      "phys_no": 2,
+      "kind": "已坏",
+      "payload": "旧样2",
+      "wear": 0,
+      "soft_hits": 0
+    }
+  ],
+  "map4_post": {
+    "id": 5,
+    "media_id": 1,
+    "lba": 4,
+    "phys_no": 4,
+    "generation": 1,
+    "align": "对齐"
+  },
+  "face4_post": {
+    "phys_no": 4,
+    "kind": "在用",
+    "payload": "主4",
+    "wear": 0,
+    "soft_hits": 0,
+    "lba": 4,
+    "align": "对齐",
+    "generation": 1
+  }
+}

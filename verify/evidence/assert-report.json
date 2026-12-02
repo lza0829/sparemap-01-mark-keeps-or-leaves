@@ -1,0 +1,378 @@
+{
+  "pass": 62,
+  "fail": 0,
+  "checks": [
+    {
+      "id": "S1-01-current-card",
+      "name": "当前介质是主存卡",
+      "ok": true,
+      "detail": "{'id': 1, 'name': '主存卡', 'data_count': 12, 'spare_count': 4, 'active': '是', 'frozen': '否'}"
+    },
+    {
+      "id": "S1-02-sub-card-seed",
+      "name": "副卡种子 8 数据块/3 备块/非当前",
+      "ok": true,
+      "detail": "{'id': 2, 'name': '副卡', 'data_count': 8, 'spare_count': 3, 'active': '否', 'frozen': '否'}"
+    },
+    {
+      "id": "S1-03-seed-lba2-migrated",
+      "name": "种子逻2已迁到物12·第2代·对齐（不被标物4改写）",
+      "ok": true,
+      "detail": "{'id': 3, 'media_id': 1, 'lba': 2, 'phys_no': 12, 'generation': 2, 'align': '对齐'}"
+    },
+    {
+      "id": "S1-04-seed-bad-only-2",
+      "name": "初始坏块列表只有物2",
+      "ok": true,
+      "detail": "[2]"
+    },
+    {
+      "id": "S1-05-lba4-before",
+      "name": "标前逻4对齐挂物4·第1代",
+      "ok": true,
+      "detail": "{'id': 5, 'media_id': 1, 'lba': 4, 'phys_no': 4, 'generation': 1, 'align': '对齐'}"
+    },
+    {
+      "id": "S1-06-face4-before",
+      "name": "标前盘面物4在用·字节主4",
+      "ok": true,
+      "detail": "{'phys_no': 4, 'kind': '在用', 'payload': '主4', 'wear': 0, 'soft_hits': 0, 'lba': 4, 'align': '对齐', 'generation': 1}"
+    },
+    {
+      "id": "S1-10-mark-ok",
+      "name": "POST /坏块/标记 物4 返回 200",
+      "ok": true,
+      "detail": "status=200 body={'id': 5, 'media_id': 1, 'phys_no': 4, 'kind': '已坏', 'payload': '主4', 'wear': 0, 'soft_hits': 0, '听法': '标坏当下', '迁移': [{'lba': 4, 'from_phys': 4, 'to_phys': 13, 'generation': 2, 'align': '对齐', 'carried_payload': '主4'}]}"
+    },
+    {
+      "id": "S1-11-mark-response-move",
+      "name": "标坏响应携带即迁摘要（逻4 离开物4）",
+      "ok": true,
+      "detail": "{'id': 5, 'media_id': 1, 'phys_no': 4, 'kind': '已坏', 'payload': '主4', 'wear': 0, 'soft_hits': 0, '听法': '标坏当下', '迁移': [{'lba': 4, 'from_phys': 4, 'to_phys': 13, 'generation': 2, 'align': '对齐', 'carried_payload': '主4'}]}"
+    },
+    {
+      "id": "S1-20-window-verdict",
+      "name": "同一刷新窗三处只支持一种听法：离开",
+      "ok": true,
+      "detail": "verdict=离开 bad4={'id': 5, 'media_id': 1, 'phys_no': 4, 'kind': '已坏', 'payload': '主4', 'wear': 0, 'soft_hits': 0} map4={'id': 5, 'media_id': 1, 'lba': 4, 'phys_no': 13, 'generation': 2, 'align': '对齐'}"
+    },
+    {
+      "id": "S1-21-bad-list-has-4",
+      "name": "坏块列表已含物4且为已坏",
+      "ok": true,
+      "detail": "{'id': 5, 'media_id': 1, 'phys_no': 4, 'kind': '已坏', 'payload': '主4', 'wear': 0, 'soft_hits': 0}"
+    },
+    {
+      "id": "S1-22-map4-left",
+      "name": "映射页逻4不再指物4，改指新备块且对齐·代次+1",
+      "ok": true,
+      "detail": "{'id': 5, 'media_id': 1, 'lba': 4, 'phys_no': 13, 'generation': 2, 'align': '对齐'}"
+    },
+    {
+      "id": "S1-23-face4-bad-no-map",
+      "name": "盘面物4=已坏且不再挂任何逻辑号",
+      "ok": true,
+      "detail": "{'phys_no': 4, 'kind': '已坏', 'payload': '主4', 'wear': 0, 'soft_hits': 0, 'lba': None, 'align': '', 'generation': None}"
+    },
+    {
+      "id": "S1-24-face-newspare-carried",
+      "name": "盘面新落点物13=在用·挂逻4·携走旧字节主4",
+      "ok": true,
+      "detail": "{'phys_no': 13, 'kind': '在用', 'payload': '主4', 'wear': 0, 'soft_hits': 0, 'lba': 4, 'align': '对齐', 'generation': 2}"
+    },
+    {
+      "id": "S1-25-global-no-hung-bad",
+      "name": "全局不变量：没有任何映射对齐挂在已坏块上",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "id": "S1-26-lba2-row-untouched",
+      "name": "种子逻2行（物12/第2代）未被标物4改写",
+      "ok": true,
+      "detail": "{'id': 3, 'media_id': 1, 'lba': 2, 'phys_no': 12, 'generation': 2, 'align': '对齐'}"
+    },
+    {
+      "id": "S1-30-trail-mark-move",
+      "name": "迁迹有标坏事件：逻4 物4→新备块",
+      "ok": true,
+      "detail": "[{'id': 2, 'media_id': 1, 'kind': '标坏', 'lba': 4, 'from_phys': 4, 'to_phys': 13, 'detail': '标成已坏(软错0)·听标坏当下即迁·逻4 物4→物13·携字节主4', 'at': '2026-12-02T12:29:08Z'}]"
+    },
+    {
+      "id": "S1-31-verify-projection",
+      "name": "核读投影含 逻4→物{newp}",
+      "ok": true,
+      "detail": "[{'id': 1, 'media_id': 1, 'kind': '映射', 'ref_id': 4, 'projection': '逻4→物13（标成已坏(软错0)·听标坏当下即迁）', 'at': '2026-12-02T12:29:08Z'}]"
+    },
+    {
+      "id": "S1-40-fault-request-rejected",
+      "name": "带水位的标记请求失败（5xx/4xx 且点名水位）",
+      "ok": true,
+      "detail": "status=500 resp={'detail': '水位标坏半1：映射改到一半，主动失败；事务回滚标前'}"
+    },
+    {
+      "id": "S1-41-fault-rollback-list",
+      "name": "水位失败后坏块列表不含物5（回到标前）",
+      "ok": true,
+      "detail": "[2, 4]"
+    },
+    {
+      "id": "S1-42-fault-rollback-map",
+      "name": "水位失败后逻5仍指物5·第1代·对齐（映射无半改）",
+      "ok": true,
+      "detail": "{'id': 6, 'media_id': 1, 'lba': 5, 'phys_no': 5, 'generation': 1, 'align': '对齐'}"
+    },
+    {
+      "id": "S1-43-fault-rollback-face",
+      "name": "水位失败后盘面物5仍在用·字节主5",
+      "ok": true,
+      "detail": "{'phys_no': 5, 'kind': '在用', 'payload': '主5', 'wear': 0, 'soft_hits': 0, 'lba': 5, 'align': '对齐', 'generation': 1}"
+    },
+    {
+      "id": "S1-50-restart-map-persist",
+      "name": "重启后逻4仍指物13（迁移持久化）",
+      "ok": true,
+      "detail": "{'id': 5, 'media_id': 1, 'lba': 4, 'phys_no': 13, 'generation': 2, 'align': '对齐'}"
+    },
+    {
+      "id": "S1-51-restart-bad-persist",
+      "name": "重启后坏块列表仍含物4、物2",
+      "ok": true,
+      "detail": "[2, 4]"
+    },
+    {
+      "id": "S1-52-restart-current-card",
+      "name": "重启后当前卡仍是主存卡",
+      "ok": true,
+      "detail": "{'id': 1, 'name': '主存卡', 'data_count': 12, 'spare_count': 4, 'active': '是', 'frozen': '否'}"
+    },
+    {
+      "id": "S1-53-reconcile-idempotent",
+      "name": "重启对账不重复迁逻4（无重复启动补迁事件）",
+      "ok": true,
+      "detail": "n=0"
+    },
+    {
+      "id": "S2-01-mark4",
+      "name": "先标物4并即迁",
+      "ok": true,
+      "detail": "{'id': 5, 'media_id': 1, 'phys_no': 4, 'kind': '已坏', 'payload': '主4', 'wear': 0, 'soft_hits': 0, '听法': '标坏当下', '迁移': [{'lba': 4, 'from_phys': 4, 'to_phys': 13, 'generation': 2, 'align': '对齐', 'carried_payload': '主4'}]}"
+    },
+    {
+      "id": "S2-10-write-ok",
+      "name": "写入逻4「标坏甲」200",
+      "ok": true,
+      "detail": "status=200 body={'media_id': 1, 'lba': 4, 'phys_no': 13, 'generation': 2, 'align': '对齐', 'kind': '在用', 'payload': '标坏甲', 'wear': 1, 'soft_hits': 0}"
+    },
+    {
+      "id": "S2-11-receipt-land-newspare",
+      "name": "读写回执落点是新备块物13，不是已坏物4",
+      "ok": true,
+      "detail": "{'media_id': 1, 'lba': 4, 'phys_no': 13, 'generation': 2, 'align': '对齐', 'kind': '在用', 'payload': '标坏甲', 'wear': 1, 'soft_hits': 0}"
+    },
+    {
+      "id": "S2-20-face-new-bytes",
+      "name": "盘面物13显示新字节标坏甲·挂逻4",
+      "ok": true,
+      "detail": "{'phys_no': 13, 'kind': '在用', 'payload': '标坏甲', 'wear': 1, 'soft_hits': 0, 'lba': 4, 'align': '对齐', 'generation': 2}"
+    },
+    {
+      "id": "S2-21-face-bad4-stale-not-target",
+      "name": "盘面物4仍已坏且无映射，旧字节主4只是坏块残迹",
+      "ok": true,
+      "detail": "{'phys_no': 4, 'kind': '已坏', 'payload': '主4', 'wear': 0, 'soft_hits': 0, 'lba': None, 'align': '', 'generation': None}"
+    },
+    {
+      "id": "S2-22-map-stays-newp",
+      "name": "写入后映射逻4仍指新备块（不会被写回物4）",
+      "ok": true,
+      "detail": "{'id': 5, 'media_id': 1, 'lba': 4, 'phys_no': 13, 'generation': 2, 'align': '对齐'}"
+    },
+    {
+      "id": "S2-30-read-new-bytes",
+      "name": "读出逻4得到标坏甲，来自新备块而非物4旧字节",
+      "ok": true,
+      "detail": "{'media_id': 1, 'lba': 4, 'phys_no': 13, 'generation': 2, 'align': '对齐', 'kind': '在用', 'payload': '标坏甲', 'wear': 1, 'soft_hits': 0}"
+    },
+    {
+      "id": "S2-40-verify-pass",
+      "name": "读回校验通过且口径一致",
+      "ok": true,
+      "detail": "{'media_id': 1, 'lba': 4, 'phys_no': 13, 'generation': 2, 'align': '对齐', 'kind': '在用', 'payload': '标坏甲', 'wear': 1, 'soft_hits': 0, 'verify': '通过'}"
+    },
+    {
+      "id": "S2-50-verify-page-lines",
+      "name": "核读册面投影：逻4 物13·对齐·标坏甲",
+      "ok": true,
+      "detail": "[{'id': 7, 'media_id': 1, 'kind': '册面', 'ref_id': 4, 'projection': '物13·对齐·标坏甲', 'at': '2026-12-02T12:29:20Z'}]"
+    },
+    {
+      "id": "S2-60-iolog-receipt",
+      "name": "io_log 最后一笔写逻4落在新备块（无写回物4的对齐成功账）",
+      "ok": true,
+      "detail": "[{'op': '写', 'lba': 4, 'phys_no': 13, 'payload': '标坏甲', 'result': '直写'}]"
+    },
+    {
+      "id": "S3-01-prestate",
+      "name": "标前：坏块仅物2；逻4→物4第1代对齐；物4在用主4",
+      "ok": true,
+      "detail": "{'bad': [2], 'map4': {'id': 5, 'media_id': 1, 'lba': 4, 'phys_no': 4, 'generation': 1, 'align': '对齐'}}"
+    },
+    {
+      "id": "S3-10-half-failed",
+      "name": "半截标坏请求失败并点名水位标坏半1",
+      "ok": true,
+      "detail": "status=500 resp={'detail': '水位标坏半1：映射改到一半，主动失败；事务回滚标前'}"
+    },
+    {
+      "id": "S3-20-bad-list-rollback",
+      "name": "回退后坏块列表与标前完全一致（不含物4，禁止列表已含4）",
+      "ok": true,
+      "detail": "[2]"
+    },
+    {
+      "id": "S3-21-map-rollback",
+      "name": "回退后逻4与标前完全一致：仍指物4·第1代·对齐（禁止映射半改）",
+      "ok": true,
+      "detail": "{'pre': {'id': 5, 'media_id': 1, 'lba': 4, 'phys_no': 4, 'generation': 1, 'align': '对齐'}, 'post': {'id': 5, 'media_id': 1, 'lba': 4, 'phys_no': 4, 'generation': 1, 'align': '对齐'}}"
+    },
+    {
+      "id": "S3-22-face-rollback",
+      "name": "回退后盘面物4恢复在用·字节主4",
+      "ok": true,
+      "detail": "{'phys_no': 4, 'kind': '在用', 'payload': '主4', 'wear': 0, 'soft_hits': 0, 'lba': 4, 'align': '对齐', 'generation': 1}"
+    },
+    {
+      "id": "S3-23-no-trail-leftover",
+      "name": "回退后迁迹表无半截标坏残留事件",
+      "ok": true,
+      "detail": "{'pre': 1, 'post': 1}"
+    },
+    {
+      "id": "S3-24-db-block-rollback",
+      "name": "库内 blocks 物4 确为在用（事务整体回滚）",
+      "ok": true,
+      "detail": "[{'kind': '在用', 'payload': '主4'}]"
+    },
+    {
+      "id": "S4-01-subcard-side-before",
+      "name": "旁读基线：副卡物4在用·字节副4·逻4对齐挂物4",
+      "ok": true,
+      "detail": "{'face4': {'phys_no': 4, 'kind': '在用', 'payload': '副4', 'wear': 0, 'soft_hits': 0, 'lba': 4, 'align': '对齐', 'generation': 1}, 'map4': {'id': 17, 'media_id': 2, 'lba': 4, 'phys_no': 4, 'generation': 1, 'align': '对齐'}}"
+    },
+    {
+      "id": "S4-02-current-name-main",
+      "name": "全程介质当前卡名保持主存卡",
+      "ok": true,
+      "detail": "{'id': 1, 'name': '主存卡', 'data_count': 12, 'spare_count': 4, 'active': '是', 'frozen': '否'}"
+    },
+    {
+      "id": "S4-10-mark4",
+      "name": "连续第一块：标物4即迁",
+      "ok": true,
+      "detail": "{'id': 5, 'media_id': 1, 'phys_no': 4, 'kind': '已坏', 'payload': '主4', 'wear': 0, 'soft_hits': 0, '听法': '标坏当下', '迁移': [{'lba': 4, 'from_phys': 4, 'to_phys': 13, 'generation': 2, 'align': '对齐', 'carried_payload': '主4'}]}"
+    },
+    {
+      "id": "S4-11-mark5",
+      "name": "连续第二块：标物5即迁到下一块空闲备块物14",
+      "ok": true,
+      "detail": "{'id': 6, 'media_id': 1, 'phys_no': 5, 'kind': '已坏', 'payload': '主5', 'wear': 0, 'soft_hits': 0, '听法': '标坏当下', '迁移': [{'lba': 5, 'from_phys': 5, 'to_phys': 14, 'generation': 2, 'align': '对齐', 'carried_payload': '主5'}]}"
+    },
+    {
+      "id": "S4-20-first-mapping-not-reverted",
+      "name": "标物5后逻4仍指物13·第2代（第二块不得把第一块映射改回）",
+      "ok": true,
+      "detail": "{'id': 5, 'media_id': 1, 'lba': 4, 'phys_no': 13, 'generation': 2, 'align': '对齐'}"
+    },
+    {
+      "id": "S4-21-map5-left",
+      "name": "逻5已离开物5指物14·第2代·对齐",
+      "ok": true,
+      "detail": "{'id': 6, 'media_id': 1, 'lba': 5, 'phys_no': 14, 'generation': 2, 'align': '对齐'}"
+    },
+    {
+      "id": "S4-22-face-both-consistent",
+      "name": "盘面：物4/物5均已坏无映射；物13挂逻4携主4、物14挂逻5携主5",
+      "ok": true,
+      "detail": "{'物4': {'phys_no': 4, 'kind': '已坏', 'payload': '主4', 'wear': 0, 'soft_hits': 0, 'lba': None, 'align': '', 'generation': None}, '物5': {'phys_no': 5, 'kind': '已坏', 'payload': '主5', 'wear': 0, 'soft_hits': 0, 'lba': None, 'align': '', 'generation': None}, '物13': {'phys_no': 13, 'kind': '在用', 'payload': '主4', 'wear': 0, 'soft_hits': 0, 'lba': 4, 'align': '对齐', 'generation': 2}, '物14': {'phys_no': 14, 'kind': '在用', 'payload': '主5', 'wear': 0, 'soft_hits': 0, 'lba': 5, 'align': '对齐', 'generation': 2}}"
+    },
+    {
+      "id": "S4-30-read5-same-listening",
+      "name": "物5有字节时标坏，读出/核读与物4同一听法（即迁+携字节+通过）",
+      "ok": true,
+      "detail": "{'read4': {'media_id': 1, 'lba': 4, 'phys_no': 13, 'generation': 2, 'align': '对齐', 'kind': '在用', 'payload': '主4', 'wear': 0, 'soft_hits': 0}, 'verify4': {'media_id': 1, 'lba': 4, 'phys_no': 13, 'generation': 2, 'align': '对齐', 'kind': '在用', 'payload': '主4', 'wear': 0, 'soft_hits': 0, 'verify': '通过'}, 'read5': {'media_id': 1, 'lba': 5, 'phys_no': 14, 'generation': 2, 'align': '对齐', 'kind': '在用', 'payload': '主5', 'wear': 0, 'soft_hits': 0}, 'verify5': {'media_id': 1, 'lba': 5, 'phys_no': 14, 'generation': 2, 'align': '对齐', 'kind': '在用', 'payload': '主5', 'wear': 0, 'soft_hits': 0, 'verify': '通过'}}"
+    },
+    {
+      "id": "S4-40-trail-both",
+      "name": "迁迹同时保留 逻4 4→13 与 逻5 5→14 两条标坏迁迹",
+      "ok": true,
+      "detail": "{'t4': [{'id': 2, 'media_id': 1, 'kind': '标坏', 'lba': 4, 'from_phys': 4, 'to_phys': 13, 'detail': '标成已坏(软错0)·听标坏当下即迁·逻4 物4→物13·携字节主4', 'at': '2026-12-02T12:29:32Z'}], 't5': [{'id': 3, 'media_id': 1, 'kind': '标坏', 'lba': 5, 'from_phys': 5, 'to_phys': 14, 'detail': '标成已坏(软错0)·听标坏当下即迁·逻5 物5→物14·携字节主5', 'at': '2026-12-02T12:29:32Z'}]}"
+    },
+    {
+      "id": "S4-50-subcard-face-unchanged",
+      "name": "副卡盘面同号物4旁读前后不变（在用·副4·挂逻4）",
+      "ok": true,
+      "detail": "{'before': {'phys_no': 4, 'kind': '在用', 'payload': '副4', 'wear': 0, 'soft_hits': 0, 'lba': 4, 'align': '对齐', 'generation': 1}, 'after': {'phys_no': 4, 'kind': '在用', 'payload': '副4', 'wear': 0, 'soft_hits': 0, 'lba': 4, 'align': '对齐', 'generation': 1}}"
+    },
+    {
+      "id": "S4-51-subcard-map-unchanged",
+      "name": "副卡映射逻4仍指物4·第1代·对齐",
+      "ok": true,
+      "detail": "{'id': 17, 'media_id': 2, 'lba': 4, 'phys_no': 4, 'generation': 1, 'align': '对齐'}"
+    },
+    {
+      "id": "S4-52-subcard-db-snapshot-identical",
+      "name": "库内副卡 blocks/map_rows 全量快照与标坏前逐行一致（同号块不被带走）",
+      "ok": true,
+      "detail": "{'blocks_diff': [], 'maps_diff': [], 'trail_events_media2': 0}"
+    },
+    {
+      "id": "S4-53-card-names-unchanged",
+      "name": "介质名全程不变：当前卡=主存卡，副卡仍名副卡",
+      "ok": true,
+      "detail": "[{'id': 1, 'name': '主存卡', 'data_count': 12, 'spare_count': 4, 'active': '是', 'frozen': '否'}, {'id': 2, 'name': '副卡', 'data_count': 8, 'spare_count': 3, 'active': '否', 'frozen': '否'}]"
+    },
+    {
+      "id": "S5-01-legacy-fixture",
+      "name": "旧库夹具成立：逻4 对齐挂在已坏物4（另有种子逻2→物12 不受影响）",
+      "ok": true,
+      "detail": "[{'lba': 4, 'phys_no': 4, 'align': '对齐', 'bk': '已坏'}]"
+    },
+    {
+      "id": "S5-10-first-refresh-map-repaired",
+      "name": "启动后第一次刷新：逻4已离开物4→空闲备块·对齐·代次+1",
+      "ok": true,
+      "detail": "{'id': 5, 'media_id': 1, 'lba': 4, 'phys_no': 13, 'generation': 2, 'align': '对齐'}"
+    },
+    {
+      "id": "S5-11-first-refresh-face",
+      "name": "第一屏盘面物4已坏无映射，新落点携主4",
+      "ok": true,
+      "detail": "{'物4': {'phys_no': 4, 'kind': '已坏', 'payload': '主4', 'wear': 0, 'soft_hits': 0, 'lba': None, 'align': '', 'generation': None}, '新': {'phys_no': 13, 'kind': '在用', 'payload': '主4', 'wear': 0, 'soft_hits': 0, 'lba': 4, 'align': '对齐', 'generation': 2}}"
+    },
+    {
+      "id": "S5-12-bad-list",
+      "name": "坏块列表同时含旧样物2与旧库物4",
+      "ok": true,
+      "detail": "[2, 4]"
+    },
+    {
+      "id": "S5-13-startup-trail",
+      "name": "迁迹有启动补迁事件（旧库缝被启动对账接住）",
+      "ok": true,
+      "detail": "[{'id': 3, 'media_id': 1, 'kind': '启动补迁', 'lba': 4, 'from_phys': 4, 'to_phys': 13, 'detail': '旧库对齐挂坏·启动第一次刷新前即迁·携字节主4', 'at': '2026-12-02T12:29:41Z'}]"
+    },
+    {
+      "id": "S5-14-seed-lba2-still-untouched",
+      "name": "旧库中种子逻2行仍指物12（对账只修挂坏行）",
+      "ok": true,
+      "detail": "{'id': 3, 'media_id': 1, 'lba': 2, 'phys_no': 12, 'generation': 2, 'align': '对齐'}"
+    },
+    {
+      "id": "S5-20-reconcile-idempotent-restart",
+      "name": "二次启动不重复迁：逻4落点不变，补迁事件仅1条",
+      "ok": true,
+      "detail": "{'map4': {'id': 5, 'media_id': 1, 'lba': 4, 'phys_no': 13, 'generation': 2, 'align': '对齐'}, 'repair_events': 1}"
+    }
+  ]
+}

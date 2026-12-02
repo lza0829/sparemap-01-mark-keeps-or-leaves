@@ -10,14 +10,14 @@ export default function Trail() {
   }, []);
 
   return (
-    <section className="sheet">
+    <section className="sheet" data-testid="trail-page">
       <h2>迁迹</h2>
       {err && <p className="err">{err}</p>}
-      <table>
+      <table data-testid="trail-table">
         <thead><tr><th>种类</th><th>逻辑号</th><th>从</th><th>到</th><th>说明</th><th>时间</th></tr></thead>
         <tbody>
           {rows.map((r) => (
-            <tr key={r.id}>
+            <tr key={r.id} data-testid={`trail-row-${r.id}`} data-kind={r.kind}>
               <td>{r.kind}</td><td>{r.lba ?? ""}</td><td>{r.from_phys ?? ""}</td>
               <td>{r.to_phys ?? ""}</td><td>{r.detail}</td><td>{r.at}</td>
             </tr>

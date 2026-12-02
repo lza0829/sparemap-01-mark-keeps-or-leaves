@@ -1,0 +1,84 @@
+{
+  "mark": {
+    "id": 5,
+    "media_id": 1,
+    "phys_no": 4,
+    "kind": "已坏",
+    "payload": "主4",
+    "wear": 0,
+    "soft_hits": 0,
+    "听法": "标坏当下",
+    "迁移": [
+      {
+        "lba": 4,
+        "from_phys": 4,
+        "to_phys": 13,
+        "generation": 2,
+        "align": "对齐",
+        "carried_payload": "主4"
+      }
+    ]
+  },
+  "write": {
+    "media_id": 1,
+    "lba": 4,
+    "phys_no": 13,
+    "generation": 2,
+    "align": "对齐",
+    "kind": "在用",
+    "payload": "标坏甲",
+    "wear": 1,
+    "soft_hits": 0
+  },
+  "read": {
+    "media_id": 1,
+    "lba": 4,
+    "phys_no": 13,
+    "generation": 2,
+    "align": "对齐",
+    "kind": "在用",
+    "payload": "标坏甲",
+    "wear": 1,
+    "soft_hits": 0
+  },
+  "verify": {
+    "media_id": 1,
+    "lba": 4,
+    "phys_no": 13,
+    "generation": 2,
+    "align": "对齐",
+    "kind": "在用",
+    "payload": "标坏甲",
+    "wear": 1,
+    "soft_hits": 0,
+    "verify": "通过"
+  },
+  "face_new": {
+    "phys_no": 13,
+    "kind": "在用",
+    "payload": "标坏甲",
+    "wear": 1,
+    "soft_hits": 0,
+    "lba": 4,
+    "align": "对齐",
+    "generation": 2
+  },
+  "face_bad4": {
+    "phys_no": 4,
+    "kind": "已坏",
+    "payload": "主4",
+    "wear": 0,
+    "soft_hits": 0,
+    "lba": null,
+    "align": "",
+    "generation": null
+  },
+  "map4": {
+    "id": 5,
+    "media_id": 1,
+    "lba": 4,
+    "phys_no": 13,
+    "generation": 2,
+    "align": "对齐"
+  }
+}

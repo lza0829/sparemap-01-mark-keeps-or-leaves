@@ -1,0 +1,18 @@
+=== apt update (user-local) ===
+Get:6 https://mirrors.tuna.tsinghua.edu.cn/debian-security bookworm-security/main amd64 Packages [386 kB]
+rm: cannot remove '/var/cache/apt/archives/partial/*.deb': Permission denied
+Fetched 9424 kB in 6s (1463 kB/s)
+Reading package lists...
+=== apt download debs ===
+E: Unable to locate package libnssutil3
+E: Unable to locate package libplc4
+E: Unable to locate package libplds4
+downloaded debs: 0
+=== extract into .sysroot ===
+dpkg-deb: error: failed to read archive './*.deb': No such file or directory
+extracted libs: 0
+=== playwright install chromium (+headless shell) ===
+/workspace/verify/.venv/lib/python3.11/site-packages/playwright/driver/node: error while loading shared libraries: libatomic.so.1: cannot open shared object file: No such file or directory
+=== driver node check ===
+node rc= 127 out=  err= /workspace/verify/.venv/lib/python3.11/site-packages/playwright/driver/node: error while loading shared libraries: libatomic.so.1: cannot open shared object file: No such file or directory
+BROWSER_SETUP_DONE

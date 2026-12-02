@@ -10,12 +10,19 @@ export default function Face() {
   }, []);
 
   return (
-    <section className="sheet">
+    <section className="sheet" data-testid="face-page">
       <h2>盘面</h2>
-      {err && <p className="err">{err}</p>}
-      <div className="grid">
+      {err && <p className="err" data-testid="face-error">{err}</p>}
+      <div className="grid" data-testid="face-grid">
         {cells.map((c) => (
-          <div key={c.phys_no} className={`cell kind-${c.kind}`}>
+          <div
+            key={c.phys_no}
+            className={`cell kind-${c.kind}`}
+            data-testid={`face-cell-${c.phys_no}`}
+            data-kind={c.kind}
+            data-lba={c.lba === null ? "" : c.lba}
+            data-align={c.align || ""}
+          >
             <b>物{c.phys_no}</b>
             <div>{c.kind}</div>
             <div>{c.lba === null ? "无映射" : `逻${c.lba}`}</div>

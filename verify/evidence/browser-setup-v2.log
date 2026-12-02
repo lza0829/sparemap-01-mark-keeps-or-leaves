@@ -1,0 +1,32 @@
+=== 逐包下载（单包失败不影响其余）===
+下载成功包数=110 失败=0；debs 目录 .deb 数=110
+=== 解压全部 deb 到 .sysroot ===
+sysroot .so 数量=542
+=== Playwright driver node 自检 ===
+node: 无缺失库
+v26.14.0
+node OK
+=== 定位 chromium 可执行文件 ===
+-rwxr-xr-x 1 node node  5066 Nov 26 16:25 chromium
+CHROME_REAL=/workspace/verify/.sysroot/usr/lib/chromium/chromium
+=== chromium ldd 缺失检查 ===
+	libavahi-common.so.3 => not found
+	libavahi-client.so.3 => not found
+	libgraphite2.so.3 => not found
+	libXau.so.6 => not found
+	libXdmcp.so.6 => not found
+	libpulsecommon-16.1.so => not found
+	libfribidi.so.0 => not found
+	libthai.so.0 => not found
+=== 生成本地 fontconfig ===
+DejaVu Sans Mono
+DejaVu Sans
+Liberation Sans Narrow
+Liberation Mono
+Liberation Serif
+Liberation Sans
+DejaVu Serif
+=== chromium --version 冒烟（--no-sandbox）===
+/workspace/verify/.sysroot/usr/lib/chromium/chromium: error while loading shared libraries: libavahi-common.so.3: cannot open shared object file: No such file or directory
+chromium 冒烟失败
+BROWSER_SETUP_V2_DONE

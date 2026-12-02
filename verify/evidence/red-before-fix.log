@@ -1,0 +1,74 @@
+
+========== 段一 · 标完只刷（夹具：标坏当下物4不写） ==========
+[PASS] S1-01-current-card  当前介质是主存卡
+[PASS] S1-02-sub-card-seed  副卡种子 8 数据块/3 备块/非当前
+[PASS] S1-03-seed-lba2-migrated  种子逻2已迁到物12·第2代·对齐（不被标物4改写）
+[PASS] S1-04-seed-bad-only-2  初始坏块列表只有物2
+[PASS] S1-05-lba4-before  标前逻4对齐挂物4·第1代
+[PASS] S1-06-face4-before  标前盘面物4在用·字节主4
+[PASS] S1-10-mark-ok  POST /坏块/标记 物4 返回 200
+[FAIL] S1-11-mark-response-move  标坏响应携带即迁摘要（逻4 离开物4）  — {'id': 5, 'media_id': 1, 'phys_no': 4, 'kind': '已坏', 'payload': '主4', 'wear': 0, 'soft_hits': 0}
+[FAIL] S1-20-window-verdict  同一刷新窗三处只支持一种听法：离开  — verdict=仍挂/矛盾 bad4={'id': 5, 'media_id': 1, 'phys_no': 4, 'kind': '已坏', 'payload': '主4', 'wear': 0, 'soft_hits': 0} map4={'id': 5, 'media_id': 1, 'lba': 4, 'phys_no': 4, 'generation': 1, 'align': '对齐'}
+[PASS] S1-21-bad-list-has-4  坏块列表已含物4且为已坏
+[FAIL] S1-22-map4-left  映射页逻4不再指物4，改指新备块且对齐·代次+1  — {'id': 5, 'media_id': 1, 'lba': 4, 'phys_no': 4, 'generation': 1, 'align': '对齐'}
+[FAIL] S1-23-face4-bad-no-map  盘面物4=已坏且不再挂任何逻辑号  — {'phys_no': 4, 'kind': '已坏', 'payload': '主4', 'wear': 0, 'soft_hits': 0, 'lba': 4, 'align': '对齐', 'generation': 1}
+[FAIL] S1-24-face-newspare-carried  盘面新落点物None=在用·挂逻4·携走旧字节主4
+[FAIL] S1-25-global-no-hung-bad  全局不变量：没有任何映射对齐挂在已坏块上  — [{'phys_no': 4, 'kind': '已坏', 'payload': '主4', 'wear': 0, 'soft_hits': 0, 'lba': 4, 'align': '对齐', 'generation': 1}]
+[PASS] S1-26-lba2-row-untouched  种子逻2行（物12/第2代）未被标物4改写
+[FAIL] S1-30-trail-mark-move  迁迹有标坏事件：逻4 物4→新备块
+[FAIL] S1-31-verify-projection  核读投影含 逻4→物{newp}
+[FAIL] S1-40-fault-request-rejected  带水位的标记请求失败（5xx/4xx 且点名水位）  — status=200 resp={'id': 6, 'media_id': 1, 'phys_no': 5, 'kind': '已坏', 'payload': '主5', 'wear': 0, 'soft_hits': 0}
+[FAIL] S1-41-fault-rollback-list  水位失败后坏块列表不含物5（回到标前）  — [2, 4, 5]
+[PASS] S1-42-fault-rollback-map  水位失败后逻5仍指物5·第1代·对齐（映射无半改）
+[FAIL] S1-43-fault-rollback-face  水位失败后盘面物5仍在用·字节主5  — {'phys_no': 5, 'kind': '已坏', 'payload': '主5', 'wear': 0, 'soft_hits': 0, 'lba': 5, 'align': '对齐', 'generation': 1}
+[FAIL] S1-50-restart-map-persist  重启后逻4仍指物None（迁移持久化）  — {'id': 5, 'media_id': 1, 'lba': 4, 'phys_no': 4, 'generation': 1, 'align': '对齐'}
+[PASS] S1-51-restart-bad-persist  重启后坏块列表仍含物4、物2
+[PASS] S1-52-restart-current-card  重启后当前卡仍是主存卡
+[PASS] S1-53-reconcile-idempotent  重启对账不重复迁逻4（无重复启动补迁事件）
+
+========== 段二 · 标坏后再写一笔新字节「标坏甲」 ==========
+[FAIL] S2-01-mark4  先标物4并即迁  — {'id': 5, 'media_id': 1, 'phys_no': 4, 'kind': '已坏', 'payload': '主4', 'wear': 0, 'soft_hits': 0}
+[PASS] S2-10-write-ok  写入逻4「标坏甲」200
+[FAIL] S2-11-receipt-land-newspare  读写回执落点是新备块物None，不是已坏物4  — {'media_id': 1, 'lba': 4, 'phys_no': 13, 'generation': 2, 'align': '对齐', 'kind': '在用', 'payload': '标坏甲', 'wear': 1, 'soft_hits': 0}
+[FAIL] S2-20-face-new-bytes  盘面物None显示新字节标坏甲·挂逻4
+[PASS] S2-21-face-bad4-stale-not-target  盘面物4仍已坏且无映射，旧字节主4只是坏块残迹
+[FAIL] S2-22-map-stays-newp  写入后映射逻4仍指新备块（不会被写回物4）  — {'id': 5, 'media_id': 1, 'lba': 4, 'phys_no': 13, 'generation': 2, 'align': '对齐'}
+[FAIL] S2-30-read-new-bytes  读出逻4得到标坏甲，来自新备块而非物4旧字节  — {'media_id': 1, 'lba': 4, 'phys_no': 13, 'generation': 2, 'align': '对齐', 'kind': '在用', 'payload': '标坏甲', 'wear': 1, 'soft_hits': 0}
+[FAIL] S2-40-verify-pass  读回校验通过且口径一致  — {'media_id': 1, 'lba': 4, 'phys_no': 13, 'generation': 2, 'align': '对齐', 'kind': '在用', 'payload': '标坏甲', 'wear': 1, 'soft_hits': 0, 'verify': '通过'}
+[FAIL] S2-50-verify-page-lines  核读册面投影：逻4 物None·对齐·标坏甲  — [{'id': 7, 'media_id': 1, 'kind': '册面', 'ref_id': 4, 'projection': '物13·对齐·标坏甲', 'at': '2026-12-02T12:00:40Z'}]
+[FAIL] S2-60-iolog-receipt  io_log 最后一笔写逻4落在新备块（无写回物4的对齐成功账）  — [{'op': '写', 'lba': 4, 'phys_no': 13, 'payload': '标坏甲', 'result': '迁写'}]
+
+========== 段三 · 水位标坏半1 掐在映射改到一半 → 坏块列表与映射同回标前 ==========
+[PASS] S3-01-prestate  标前：坏块仅物2；逻4→物4第1代对齐；物4在用主4
+[FAIL] S3-10-half-failed  半截标坏请求失败并点名水位标坏半1  — status=200 resp={'id': 5, 'media_id': 1, 'phys_no': 4, 'kind': '已坏', 'payload': '主4', 'wear': 0, 'soft_hits': 0}
+[FAIL] S3-20-bad-list-rollback  回退后坏块列表与标前完全一致（不含物4，禁止列表已含4）  — [2, 4]
+[PASS] S3-21-map-rollback  回退后逻4与标前完全一致：仍指物4·第1代·对齐（禁止映射半改）
+[FAIL] S3-22-face-rollback  回退后盘面物4恢复在用·字节主4  — {'phys_no': 4, 'kind': '已坏', 'payload': '主4', 'wear': 0, 'soft_hits': 0, 'lba': 4, 'align': '对齐', 'generation': 1}
+[FAIL] S3-23-no-trail-leftover  回退后迁迹表无半截标坏残留事件  — {'pre': 1, 'post': 2}
+[FAIL] S3-24-db-block-rollback  库内 blocks 物4 确为在用（事务整体回滚）  — [{'kind': '已坏', 'payload': '主4'}]
+
+========== 段四 · 副卡同号块旁读不变；连续标物4再标物5；物5与物4同一听法 ==========
+[FAIL] S4-01-subcard-side-before  旁读基线：副卡物4在用·字节副4·逻4对齐挂物4  — {'face4': {'phys_no': 4, 'kind': '在用', 'payload': '主4', 'wear': 0, 'soft_hits': 0, 'lba': 4, 'align': '对齐', 'generation': 1}, 'map4': {'id': 5, 'media_id': 1, 'lba': 4, 'phys_no': 4, 'generation': 1, 'align': '对齐'}}
+[PASS] S4-02-current-name-main  全程介质当前卡名保持主存卡
+[FAIL] S4-10-mark4  连续第一块：标物4即迁  — {'id': 5, 'media_id': 1, 'phys_no': 4, 'kind': '已坏', 'payload': '主4', 'wear': 0, 'soft_hits': 0}
+[FAIL] S4-11-mark5  连续第二块：标物5即迁到下一块空闲备块物14  — {'id': 6, 'media_id': 1, 'phys_no': 5, 'kind': '已坏', 'payload': '主5', 'wear': 0, 'soft_hits': 0}
+[FAIL] S4-20-first-mapping-not-reverted  标物5后逻4仍指物13·第2代（第二块不得把第一块映射改回）  — {'id': 5, 'media_id': 1, 'lba': 4, 'phys_no': 4, 'generation': 1, 'align': '对齐'}
+[FAIL] S4-21-map5-left  逻5已离开物5指物14·第2代·对齐  — {'id': 6, 'media_id': 1, 'lba': 5, 'phys_no': 5, 'generation': 1, 'align': '对齐'}
+[FAIL] S4-22-face-both-consistent  盘面：物4/物5均已坏无映射；物13挂逻4携主4、物14挂逻5携主5  — {'物4': {'phys_no': 4, 'kind': '已坏', 'payload': '主4', 'wear': 0, 'soft_hits': 0, 'lba': 4, 'align': '对齐', 'generation': 1}, '物5': {'phys_no': 5, 'kind': '已坏', 'payload': '主5', 'wear': 0, 'soft_hits': 0, 'lba': 5, 'align': '对齐', 'generation': 1}, '物13': {'phys_no': 13, 'kind': '备用', 'payload': '', 'wear': 0, 'soft_hits': 0, 'lba': None, 'align': '', 'generation': None}, '物14': {'phys_no': 14, 'kind': '备用', 'payload': '', 'wear': 0, 'soft_hits': 0, 'lba': None, 'align': '', 'generation': None}}
+[FAIL] S4-30-read5-same-listening  物5有字节时标坏，读出/核读与物4同一听法（即迁+携字节+通过）  — {'read4': {'media_id': 1, 'lba': 4, 'phys_no': 4, 'generation': 1, 'align': '对齐', 'kind': '已坏', 'payload': '主4', 'wear': 0, 'soft_hits': 0}, 'verify4': {'media_id': 1, 'lba': 4, 'phys_no': 4, 'generation': 1, 'align': '对齐', 'kind': '已坏', 'payload': '主4', 'wear': 0, 'soft_hits': 0, 'verify': '通过'}, 'read5': {'media_id': 1, 'lba': 5, 'phys_no': 5, 'generation': 1, 'align': '对齐', 'kind': '已坏', 'payload': '主5', 'wear': 0, 'soft_hits': 0}, 'verify5': {'media_id': 1, 'lba': 5, 'phys_no': 5, 'generation': 1, 'align': '对齐', 'kind': '已坏', 'payload': '主5', 'wear': 0, 'soft_hits': 0, 'verify': '通过'}}
+[FAIL] S4-40-trail-both  迁迹同时保留 逻4 4→13 与 逻5 5→14 两条标坏迁迹  — {'t4': [], 't5': []}
+[FAIL] S4-50-subcard-face-unchanged  副卡盘面同号物4旁读前后不变（在用·副4·挂逻4）  — {'before': {'phys_no': 4, 'kind': '在用', 'payload': '主4', 'wear': 0, 'soft_hits': 0, 'lba': 4, 'align': '对齐', 'generation': 1}, 'after': {'phys_no': 4, 'kind': '已坏', 'payload': '主4', 'wear': 0, 'soft_hits': 0, 'lba': 4, 'align': '对齐', 'generation': 1}}
+[PASS] S4-51-subcard-map-unchanged  副卡映射逻4仍指物4·第1代·对齐
+[PASS] S4-52-subcard-db-snapshot-identical  库内副卡 blocks/map_rows 全量快照与标坏前逐行一致（同号块不被带走）
+[PASS] S4-53-card-names-unchanged  介质名全程不变：当前卡=主存卡，副卡仍名副卡
+
+========== 段五 · 旧库（已坏仍被对齐挂着）启动后第一屏按所听暴露 ==========
+[PASS] S5-01-legacy-fixture  旧库夹具成立：逻4 对齐挂在已坏物4（另有种子逻2→物12 不受影响）
+[FAIL] S5-10-first-refresh-map-repaired  启动后第一次刷新：逻4已离开物4→空闲备块·对齐·代次+1  — {'id': 5, 'media_id': 1, 'lba': 4, 'phys_no': 4, 'generation': 1, 'align': '对齐'}
+[FAIL] S5-11-first-refresh-face  第一屏盘面物4已坏无映射，新落点携主4  — {'物4': {'phys_no': 4, 'kind': '已坏', 'payload': '主4', 'wear': 0, 'soft_hits': 0, 'lba': 4, 'align': '对齐', 'generation': 1}, '新': {'phys_no': 4, 'kind': '已坏', 'payload': '主4', 'wear': 0, 'soft_hits': 0, 'lba': 4, 'align': '对齐', 'generation': 1}}
+[PASS] S5-12-bad-list  坏块列表同时含旧样物2与旧库物4
+[FAIL] S5-13-startup-trail  迁迹有启动补迁事件（旧库缝被启动对账接住）
+[PASS] S5-14-seed-lba2-still-untouched  旧库中种子逻2行仍指物12（对账只修挂坏行）
+[FAIL] S5-20-reconcile-idempotent-restart  二次启动不重复迁：逻4落点不变，补迁事件仅1条  — {'map4': {'id': 5, 'media_id': 1, 'lba': 4, 'phys_no': 4, 'generation': 1, 'align': '对齐'}, 'repair_events': 0}
+
+----- 合计 62 项：PASS 24 / FAIL 38 -----

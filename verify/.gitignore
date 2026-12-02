@@ -1,0 +1,17 @@
+# verify/ 验证台的可重建本地工具链与运行时产物（交付物是脚本、文档、fixtures、evidence/）
+.venv/
+.sysroot/
+debs/
+apt/
+.npm-cache/
+.fontconfig-cache/
+runtime/
+__pycache__/
+*.pyc
+
+# 浏览器/驱动可能留下的临时目录
+pw-profile/
+
+# setup_browser_libs.sh 生成的本机绝对路径配置/指针（脚本可重建）
+.chrome-bin
+fonts.conf

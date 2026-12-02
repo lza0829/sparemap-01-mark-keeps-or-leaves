@@ -47,6 +47,10 @@ def seed_if_empty() -> None:
     conn = connect()
     try:
         init_schema(conn)
+        # 启动对账：旧库里若还有映射对齐挂在已坏块上，按「标坏当下」同一听法即迁，
+        # 保证进程拉起后第一次刷新，映射/盘面/坏块列表就一致。
+        from app.services.remap import reconcile_bad_maps
+        reconcile_bad_maps(conn)
         count = conn.execute("SELECT COUNT(*) AS n FROM media").fetchone()["n"]
         if count:
             conn.commit()

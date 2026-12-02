@@ -1,0 +1,26 @@
+{
+  "initial_hung": [
+    {
+      "lba": 4,
+      "phys_no": 4,
+      "align": "对齐",
+      "bk": "已坏"
+    }
+  ],
+  "first_map4": {
+    "id": 5,
+    "media_id": 1,
+    "lba": 4,
+    "phys_no": 13,
+    "generation": 2,
+    "align": "对齐"
+  },
+  "second_map4": {
+    "id": 5,
+    "media_id": 1,
+    "lba": 4,
+    "phys_no": 13,
+    "generation": 2,
+    "align": "对齐"
+  }
+}
